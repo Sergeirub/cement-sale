@@ -1,29 +1,70 @@
 package io.practice2;
 
-import io.practice2.cement.CementSaleCalculator;
-import io.practice2.cement.FileResultWriter;
-import io.practice2.cement.Order;
-import io.practice2.cement.OrderReader;
-import io.practice2.cement.OrderReaderFactory;
+import io.practice2.model.Order;
+import io.practice2.reader.HashOrderReader;
+import io.practice2.reader.OrderReader;
+import io.practice2.reader.OrderReaderFactory;
+import io.practice2.reader.PipeOrderReader;
+import io.practice2.service.CementSaleCalculator;
+import io.practice2.writer.FileResultWriter;
+import io.practice2.writer.ResultWriter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Scanner;
 
 public class Main {
+
     public static void main(String[] args) throws IOException {
+        System.out.println("MAIN STARTED");
 
-        OrderReader reader = OrderReaderFactory.create();
+        Scanner scanner = new Scanner(System.in);
 
-        List<Order> orders = reader.read();
+        List<OrderReader> readers = List.of(
+                new PipeOrderReader(),
+                new HashOrderReader()
+        );
+
+        OrderReaderFactory factory = new OrderReaderFactory(readers);
+
+        List<Order> orders = new ArrayList<>();
+
+        System.out.println("Введите путь к файлу заказов (или exit для завершения):");
+
+        while (true) {
+            String filePath = scanner.nextLine();
+
+            if (filePath.equalsIgnoreCase("exit")) {
+                break;
+            }
+
+            OrderReader reader = factory.create(filePath);
+            orders.addAll(reader.read(filePath));
+
+            System.out.println("Файл обработан. Введите следующий путь или exit:");
+        }
+
+        if (orders.isEmpty()) {
+            System.out.println("Заказы не найдены.");
+            scanner.close();
+            return;
+        }
 
         CementSaleCalculator calculator =
                 new CementSaleCalculator(1.0, 50, 5);
 
         Map<String, Double> results = calculator.calculate(orders);
 
-        FileResultWriter writer = new FileResultWriter("result.txt");
+        System.out.println("Введите путь для сохранения результата:");
+        String resultFile = scanner.nextLine();
 
-        writer.write(results);
+        ResultWriter writer = new FileResultWriter();
+        writer.write(results, resultFile);
+
+        scanner.close();
+
+        System.out.println("Результаты сохранены.");
     }
 }

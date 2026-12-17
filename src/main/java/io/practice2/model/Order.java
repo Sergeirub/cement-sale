@@ -1,11 +1,11 @@
-package io.practice2.cement;
+package io.practice2.model;
 
 import java.time.LocalDateTime;
 
 public class Order {
-   private LocalDateTime orderTime;
-   private String nameOrder;
-   private int quantity;
+    private final LocalDateTime orderTime;
+    private final String nameOrder;
+    private final int quantity;
 
     public int getQuantity() {
         return quantity;

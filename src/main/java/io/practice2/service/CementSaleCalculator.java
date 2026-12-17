@@ -1,11 +1,13 @@
-package io.practice2.cement;
+package io.practice2.service;
+
+import io.practice2.model.Order;
 
 import java.util.*;
 
 public class CementSaleCalculator {
-    private double pricePerKg;
-    private int initialDiscount;
-    private int discountStep;
+    private final double pricePerKg;
+    private final int initialDiscount;
+    private final int discountStep;
     public CementSaleCalculator(double pricePerKg, int initialDiscount, int discountStep) {
         this.pricePerKg = pricePerKg;
         this.initialDiscount = initialDiscount;
